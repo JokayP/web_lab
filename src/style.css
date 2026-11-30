@@ -1,0 +1,67 @@
+@import "tailwindcss";
+
+:root {
+  font-family: Inter, "Segoe UI", sans-serif;
+  color: #222626;
+  background: #fbfbfa;
+  --accent: #4544aa;
+  --line: #d7dad8;
+  --muted: #565d5c;
+}
+.shell { max-width: 70rem; margin: auto; padding-inline: clamp(1.25rem, 5vw, 4rem); }
+.masthead { display: flex; align-items: center; justify-content: space-between; min-height: 4.5rem; border-bottom: 1px solid var(--line); }
+.crest { color: var(--accent); font: bold 1.7rem Georgia, serif; }
+.brand { font-size: 1.4rem; letter-spacing: -.055em; }
+.workspace { max-width: 37rem; margin: clamp(2rem, 7vh, 5rem) auto 4rem; }
+.login { max-width: 24rem; margin-top: clamp(2.5rem, 11vh, 8rem); }
+h1 { font-size: clamp(2rem, 4vw, 2.8rem); line-height: 1.1; font-weight: 600; letter-spacing: -.055em; overflow-wrap: anywhere; }
+.intro { margin: .65rem 0 1.8rem; color: var(--muted); }
+label, legend, dt { display: block; font-weight: 600; font-size: .92rem; }
+input:not([type="radio"], [type="checkbox"]), select, textarea {
+  display: block; width: 100%; margin-top: .4rem; border: 1px solid #b7bfbd;
+  border-radius: .45rem; padding: .75rem .85rem; background: white; line-height: 1.45;
+  font-family: inherit; font-size: 1rem; font-weight: 400;
+}
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+button { cursor: pointer; }
+.primary { width: 100%; border-radius: .45rem; padding: .85rem; background: var(--accent); color: white; font-weight: 600; }
+.textlink { color: var(--muted); font-size: .92rem; padding-block: .45rem; text-decoration: underline; text-underline-offset: .25em; }
+.demo, .result { border-top: 1px solid var(--line); padding-top: 1rem; }
+.demo { font-size: .9rem; color: var(--muted); }
+.demo strong, .demo code { color: #292e2d; }
+.demo p { margin-top: .25rem; }
+.directory { margin-top: 2rem; border-top: 1px solid var(--line); }
+.choice { display: flex; align-items: center; gap: 1.1rem; width: 100%; border-bottom: 1px solid var(--line); padding: 1.1rem .5rem; text-align: left; font-weight: 550; }
+.choice span { width: 2rem; color: var(--accent); text-align: center; font: 1.35rem monospace; }
+.result { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+.result output { font-size: 1.7rem; font-variant-numeric: tabular-nums; }
+.phone { margin: 1.5rem auto 0; max-width: 19rem; padding: 1rem; background: #202323; color: white; border-radius: 1.6rem; }
+.phone output { display: block; text-align: right; font-size: 2.6rem; font-weight: 350; line-height: 1.65; overflow-wrap: anywhere; }
+.phone output.long { font-size: 1.6rem; }
+.key { min-height: 44px; aspect-ratio: 1; border-radius: 999px; background: #393d3d; font-size: 1.35rem; }
+.key.col-span-2 { aspect-ratio: auto; }
+.utility { background: #c5c8c7; color: #202323; }
+.operator { background: #c6c5fa; color: #26234d; }
+.practice .option { display: flex; align-items: center; gap: .5rem; padding-block: .5rem; cursor: pointer; }
+.option input { width: 1.1rem; height: 1.1rem; accent-color: var(--accent); }
+.practice [aria-invalid="true"] { border-color: #a61c38; }
+.character-card { display: grid; align-content: start; gap: .35rem; width: 100%; height: 100%; padding: .65rem; border-bottom: 1px solid var(--line); text-align: left; }
+.character-card img { width: 100%; height: 6.5rem; object-fit: contain; }
+.character-card span { color: var(--muted); }
+@media (hover: hover) {
+  .choice:hover, .character-card:hover { background: #f0f0f5; }
+  .primary:hover { background: #36358c; }
+  .textlink:hover { color: var(--accent); }
+  .key:hover { filter: brightness(1.15); }
+}
+@keyframes enter { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+@media (prefers-reduced-motion: no-preference) {
+  .appear { animation: enter 180ms ease-out; }
+  button { transition: transform 140ms ease-out, background-color 140ms, color 140ms, filter 140ms; }
+  @media (hover: hover) {
+    .choice:hover { transform: translateX(3px); }
+    .primary:hover, .character-card:hover { transform: translateY(-2px); }
+  }
+  button:active { transform: scale(.98); }
+  .key:active { transform: scale(.92); }
+}
