@@ -1,26 +1,27 @@
-import { useState } from 'react';
+import { useReducer } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { z } from 'zod';
+import { commentLimit, emptyPractice, initialJournal, journalReducer, practiceSchema, ratings, topics } from '../practice';
+import PracticeSummary from '../organisms/PracticeSummary';
 import Field from '../molecules/Field';
 import { PrimaryButton } from '../atoms/Controls';
 
-const topics = ['Suma', 'Calculadora', 'API REST'];
-const ratings = ['Fácil', 'Intermedia', 'Difícil'];
-const schema = z.object({
-  name: z.string().trim().min(2, 'Escribe al menos dos caracteres.'),
-  topic: z.enum(topics, { error: 'Selecciona una herramienta.' }),
-  rating: z.enum(ratings, { error: 'Indica el nivel de dificultad.' }),
-  comment: z.string().trim().min(10, 'Escribe al menos 10 caracteres.').max(500, 'El máximo es de 500 caracteres.'),
-  completed: z.boolean(),
-});
-
 export default function PracticeForm() {
-  const [submission, setSubmission] = useState(null);
-  const { register, handleSubmit, reset, formState: { errors } } = useForm({
-    resolver: zodResolver(schema),
-    defaultValues: { name: '', topic: '', rating: '', comment: '', completed: false },
+  const [{ records, selected, editing }, dispatch] = useReducer(journalReducer, initialJournal);
+  const { register, handleSubmit, reset, watch, formState: { errors, isDirty } } = useForm({
+    resolver: zodResolver(practiceSchema),
+    defaultValues: emptyPractice,
   });
+  const length = watch('comment').trim().length;
+
+  function startForm(type) {
+    reset(type === 'new' ? emptyPractice : records[selected]);
+    dispatch({ type });
+  }
+
+  function viewRecord(index) {
+    dispatch({ type: 'view', index });
+  }
 
   function accessibility(field) {
     return { 'aria-invalid': !!errors[field], 'aria-describedby': errors[field] ? field + '-error' : undefined };
@@ -32,16 +33,10 @@ export default function PracticeForm() {
   return <section>
     <h1>Formulario</h1>
     <p className="intro">Registra tu experiencia con una herramienta del laboratorio.</p>
-    {submission ? <div className="space-y-4">
-      <p role="status" className="demo"><strong>Práctica registrada en esta vista.</strong></p>
-      <dl className="space-y-2">
-        <dt>Estudiante</dt><dd>{submission.name}</dd>
-        <dt>Herramienta y dificultad</dt><dd>{submission.topic} · {submission.rating}</dd>
-        <dt>Observaciones</dt><dd className="whitespace-pre-wrap wrap-anywhere">{submission.comment}</dd>
-        <dt>Estado</dt><dd>{submission.completed ? 'Completada' : 'En progreso'}</dd>
-      </dl>
-      <button className="textlink" onClick={() => { reset(); setSubmission(null); }}>Nueva práctica</button>
-    </div> : <form noValidate onSubmit={handleSubmit(setSubmission)} className="practice space-y-5">
+    {!editing ? <PracticeSummary records={records} selected={selected} onSelect={viewRecord}
+      onNew={() => startForm('new')} onEdit={() => startForm('edit')} /> :
+    <form noValidate onSubmit={handleSubmit(data => dispatch({ type: 'save', data }))} className="practice space-y-5">
+      {isDirty && <p className="text-sm text-stone-600">Puedes volver al menú sin perder este borrador durante la sesión.</p>}
       <div><Field label="Nombre" autoComplete="given-name" {...register('name')} {...accessibility('name')} />{errorFor('name')}</div>
       <div><label>Herramienta<select required {...register('topic')} {...accessibility('topic')}>
         <option value="">Selecciona una herramienta</option>
@@ -52,9 +47,17 @@ export default function PracticeForm() {
           <input type="radio" value={rating} {...register('rating')} {...accessibility('rating')} />{rating}
         </label>)}</div>{errorFor('rating')}
       </fieldset>
-      <div><label>Observaciones<textarea rows={3} required placeholder="¿Qué probaste y qué resultado obtuviste?" {...register('comment')} {...accessibility('comment')} /></label>{errorFor('comment')}</div>
+      <div>
+        <label>Observaciones<textarea rows={3} required placeholder="¿Qué probaste y qué resultado obtuviste?"
+          {...register('comment')} {...accessibility('comment')}
+          aria-describedby={errors.comment ? 'counter comment-error' : 'counter'} /></label>
+        <p id="counter" className="mt-1 text-right text-sm text-stone-600">{length} / {commentLimit} caracteres · Mínimo 10</p>
+        {errorFor('comment')}
+      </div>
       <label className="option"><input type="checkbox" {...register('completed')} />Completé la práctica</label>
-      <PrimaryButton>Enviar formulario</PrimaryButton>
+      <PrimaryButton>{selected === null ? 'Enviar formulario' : 'Guardar cambios'}</PrimaryButton>
+      {records.length > 0 && <button type="button" className="textlink"
+        onClick={() => viewRecord(selected ?? records.length - 1)}>Cancelar y volver al resumen</button>}
     </form>}
   </section>;
 }

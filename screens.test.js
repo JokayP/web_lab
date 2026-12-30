@@ -26,4 +26,15 @@ test('Initial lab screens', async t => {
       for (const label of labels) assert.ok(html.includes(label), label);
     });
   }
+  await t.test('Journal export contains every record, including accents and line breaks', async () => {
+    const { default: Summary } = await server.ssrLoadModule('/src/organisms/PracticeSummary.jsx');
+    const records = [
+      { name: 'Ana', topic: 'Suma', completed: true, comment: 'Línea 1\nLínea 2' },
+      { name: 'Luis', topic: 'API REST', completed: false, comment: 'Filtro & paginación' },
+    ];
+    const html = renderToStaticMarkup(createElement(Summary, { records, selected: 0 }));
+    const encoded = html.match(/href="data:application\/json;charset=utf-8,([^"]+)"/)[1];
+    assert.deepEqual(JSON.parse(decodeURIComponent(encoded)), records);
+    assert.match(html, /1 de 2/);
+  });
 });
