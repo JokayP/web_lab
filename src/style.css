@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./dashboard.css";
 
 :root {
   font-family: Inter, "Segoe UI", sans-serif;
@@ -8,9 +9,11 @@
   --line: #d7dad8;
   --muted: #565d5c;
 }
-.shell { max-width: 70rem; margin: auto; padding-inline: clamp(1.25rem, 5vw, 4rem); }
+.shell { max-width: 76rem; margin: auto; padding-inline: clamp(1.1rem, 5vw, 4rem); }
 .masthead { display: flex; align-items: center; justify-content: space-between; min-height: 4.5rem; border-bottom: 1px solid var(--line); }
-.crest { color: var(--accent); font: bold 1.7rem Georgia, serif; }
+.crest { display: grid; place-items: center; background: var(--accent); border-radius: .6rem; color: white; width: 2.15rem; height: 2.15rem; font: bold 1.45rem Georgia, serif; }
+.logout { display: inline-flex; gap: .55rem; align-items: center; font-size: .9rem; font-weight: 550; color: var(--muted); padding-block: .65rem; }
+.logout:hover { color: var(--accent); }
 .brand { font-size: 1.4rem; letter-spacing: -.055em; }
 .workspace { max-width: 37rem; margin: clamp(2rem, 7vh, 5rem) auto 4rem; }
 .login { max-width: 24rem; margin-top: clamp(2.5rem, 11vh, 8rem); }
@@ -30,9 +33,6 @@ button { cursor: pointer; }
 .demo { font-size: .9rem; color: var(--muted); }
 .demo strong, .demo code { color: #292e2d; }
 .demo p { margin-top: .25rem; }
-.directory { margin-top: 2rem; border-top: 1px solid var(--line); }
-.choice { display: flex; align-items: center; gap: 1.1rem; width: 100%; border-bottom: 1px solid var(--line); padding: 1.1rem .5rem; text-align: left; font-weight: 550; }
-.choice span { width: 2rem; color: var(--accent); text-align: center; font: 1.35rem monospace; }
 .result { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
 .result output { font-size: 1.7rem; font-variant-numeric: tabular-nums; }
 .history { margin-top: 1.5rem; }
@@ -57,7 +57,7 @@ h2 { font-size: 1.2rem; font-weight: 600; letter-spacing: -.025em; }
 .pagination button { border: 1px solid var(--line); border-radius: .45rem; padding: .6rem .75rem; color: var(--accent); background: white; font-weight: 600; }
 .pagination button:disabled { color: var(--muted); opacity: .55; cursor: default; }
 @media (hover: hover) {
-  .choice:hover, .character-card:hover { background: #f0f0f5; }
+  .character-card:hover { background: #f0f0f5; }
   .primary:hover { background: #36358c; }
   .textlink:hover { color: var(--accent); }
   .key:hover { filter: brightness(1.15); }
@@ -67,8 +67,7 @@ h2 { font-size: 1.2rem; font-weight: 600; letter-spacing: -.025em; }
   .appear { animation: enter 180ms ease-out; }
   button { transition: transform 140ms ease-out, background-color 140ms, color 140ms, filter 140ms; }
   @media (hover: hover) {
-    .choice:hover { transform: translateX(3px); }
-    .primary:hover, .character-card:hover { transform: translateY(-2px); }
+    .tool-card:hover, .primary:hover, .character-card:hover { transform: translateY(-2px); }
   }
   button:active { transform: scale(.98); }
   .key:active { transform: scale(.92); }

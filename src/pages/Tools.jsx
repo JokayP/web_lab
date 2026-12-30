@@ -1,5 +1,6 @@
-import { useEffect, useReducer, useState } from 'react';
-import { addDecimals, calculatorKey, calculatorSession, initialSession, remember } from '../arithmetic';
+import { useEffect, useState } from 'react';
+import { addDecimals, calculatorKey, remember } from '../arithmetic';
+import { useLab, useLabAction } from '../LabContext';
 
 import Field from '../molecules/Field';
 import { PrimaryButton } from '../atoms/Controls';
@@ -21,6 +22,7 @@ function History({ entries, onReuse, onClear }) {
 }
 
 export function Sum() {
+  const send = useLabAction();
   const [first, setFirst] = useState('');
   const [second, setSecond] = useState('');
   const [history, setHistory] = useState([]);
@@ -35,7 +37,9 @@ export function Sum() {
     try {
       const total = addDecimals(first, second);
       setResult(total);
-      setHistory(remember(history, { expression: first + ' + ' + second, result: total }));
+      const entry = { expression: first + ' + ' + second, result: total };
+      setHistory(remember(history, entry));
+      send({ type: 'sum', ...entry });
     } catch (error) {
       setError(error.message);
     }
@@ -67,7 +71,9 @@ const keys = ['AC', '±', '%', '÷', '7', '8', '9', '×', '4', '5', '6', '−', 
 const names = { AC: 'Reiniciar', '±': 'Cambiar signo', '%': 'Porcentaje', '÷': 'Dividir', '×': 'Multiplicar', '−': 'Restar', '+': 'Sumar', '.': 'Decimal', '=': 'Igual' };
 
 export function Calculator() {
-  const [{ state, history }, dispatch] = useReducer(calculatorSession, initialSession);
+  const { state, history } = useLab().calculator;
+  const send = useLabAction();
+  const dispatch = command => send({ type: 'calculator', command });
   const press = key => dispatch({ type: 'press', key });
   useEffect(() => {
     function onKey(event) {
@@ -76,11 +82,11 @@ export function Calculator() {
       const key = calculatorKey(event.key);
       if (!key) return;
       event.preventDefault();
-      dispatch({ type: 'press', key });
+      send({ type: 'calculator', command: { type: 'press', key } });
     }
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, []);
+  }, [send]);
   return <section>
     <h1>Calculadora</h1>
     <div className="phone">

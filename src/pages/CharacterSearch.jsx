@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import Field from '../molecules/Field';
+import { useLabAction } from '../LabContext';
 import { characterUrl, debounceName, fetchCharacters, statusLabels } from '../characters';
 
 const initialFilters = { term: '', status: '', page: 1 };
@@ -14,6 +15,7 @@ function Pagination({ page, pages, onChange }) {
 }
 
 export default function CharacterSearch() {
+  const send = useLabAction();
   const [filters, setFilters] = useState(initialFilters);
   const [waiting, setWaiting] = useState(false);
   const [attempt, setAttempt] = useState(0);
@@ -21,6 +23,7 @@ export default function CharacterSearch() {
   const [selected, setSelected] = useState(null);
   const [lastId, setLastId] = useState(null);
   const { term, status, page } = filters;
+  const name = term.trim();
   const url = characterUrl(filters);
   const lastCard = useRef(null);
   const results = useRef(null);
@@ -45,7 +48,9 @@ export default function CharacterSearch() {
     const timeout = setTimeout(() => controller.abort('timeout'), 10000);
     fetchCharacters(url, controller.signal)
       .then(data => {
-        if (!controller.signal.aborted) setResponse({ url, attempt, ...data });
+        if (controller.signal.aborted) return;
+        setResponse({ url, attempt, ...data });
+        send({ type: 'api', term: name, status: statusLabels[status], page, count: data.count });
       })
       .catch(() => {
         if (!controller.signal.aborted || controller.signal.reason === 'timeout') {
@@ -57,7 +62,7 @@ export default function CharacterSearch() {
       clearTimeout(timeout);
       controller.abort();
     };
-  }, [url, waiting, attempt]);
+  }, [url, waiting, attempt, send, name, status, page]);
 
   useEffect(() => {
     if (!selected) lastCard.current?.focus();

@@ -1,18 +1,24 @@
-import { useReducer } from 'react';
+import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { commentLimit, emptyPractice, initialJournal, journalReducer, practiceSchema, ratings, topics } from '../practice';
+import { commentLimit, emptyPractice, practiceSchema, ratings, topics } from '../practice';
+import { useLab, useLabAction } from '../LabContext';
 import PracticeSummary from '../organisms/PracticeSummary';
 import Field from '../molecules/Field';
 import { PrimaryButton } from '../atoms/Controls';
 
 export default function PracticeForm() {
-  const [{ records, selected, editing }, dispatch] = useReducer(journalReducer, initialJournal);
+  const { records, selected, editing } = useLab().journal;
+  const send = useLabAction();
+  const dispatch = command => send({ type: 'journal', command });
   const { register, handleSubmit, reset, watch, formState: { errors, isDirty } } = useForm({
     resolver: zodResolver(practiceSchema),
     defaultValues: emptyPractice,
   });
   const length = watch('comment').trim().length;
+  useEffect(() => {
+    send({ type: 'draft', value: editing && isDirty });
+  }, [editing, isDirty, send]);
 
   function startForm(type) {
     reset(type === 'new' ? emptyPractice : records[selected]);
@@ -36,7 +42,7 @@ export default function PracticeForm() {
     {!editing ? <PracticeSummary records={records} selected={selected} onSelect={viewRecord}
       onNew={() => startForm('new')} onEdit={() => startForm('edit')} /> :
     <form noValidate onSubmit={handleSubmit(data => dispatch({ type: 'save', data }))} className="practice space-y-5">
-      {isDirty && <p className="text-sm text-stone-600">Puedes volver al menú sin perder este borrador durante la sesión.</p>}
+      {isDirty && <p className="text-sm text-stone-600">Puedes volver al panel sin perder este borrador durante la sesión.</p>}
       <div><Field label="Nombre" autoComplete="given-name" {...register('name')} {...accessibility('name')} />{errorFor('name')}</div>
       <div><label>Herramienta<select required {...register('topic')} {...accessibility('topic')}>
         <option value="">Selecciona una herramienta</option>
