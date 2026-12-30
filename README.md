@@ -1,34 +1,51 @@
 # web_lab
 
-Aplicación académica de programación web con React, Vite y Tailwind CSS. Incluye acceso simulado y cuatro herramientas.
+A Spanish-language React lab with a demo sign-in and four practice tools. It uses Vite and Tailwind CSS. The form uses React Hook Form and Zod.
 
-## Ejecutar localmente
+## Run locally
 
-Con Node.js 22.12 o posterior y npm instalados, ejecuta desde la raíz del repositorio:
+Install Node.js 22.12 or later with npm. From the repository root, run
 
 ```sh
 npm ci
 npm run dev
 ```
 
-Abre la dirección local que imprime Vite. El acceso de demostración utiliza el usuario `estudiante` y la clave `vector123`. La sesión se mantiene en memoria hasta cerrar sesión o recargar la página.
+Open the local URL printed by Vite. Sign in with `estudiante` and `vector123`. This is a simulated login for classroom use.
 
-## Herramientas
+## Practice tools
 
-- **Suma de dos números.** Acepta números decimales y negativos.
-- **Calculadora.** Permite encadenar operaciones en orden de entrada, cambiar el signo, calcular porcentajes y borrar dígitos.
-- **Consulta REST.** Busca personajes en la [API pública de Rick and Morty](https://rickandmortyapi.com/documentation/#filter-characters). Espera 400 ms después de escribir y cancela las solicitudes obsoletas. Requiere conexión a Internet.
-- **Formulario.** React Hook Form gestiona los campos y Zod valida la práctica. Al enviar los datos, aparece un resumen local.
+| Tool | What to try |
+| --- | --- |
+| Addition | Add two signed decimals or numbers in scientific notation. Select a previous result to use it as the first input. |
+| Calculator | Chain operations in input order. Use the on-screen keys or type digits, `+`, `-`, `*`, `/`, `%` and either decimal separator. Press `=` or Enter to evaluate, Backspace to delete a digit and Escape to reset. Enter activates a focused button. |
+| Character search | Search the [Rick and Morty API](https://rickandmortyapi.com/documentation/#filter-characters) by name and status. Browse pages, open a character and return to the same results. Internet access is required. |
+| Practice form | Record the tool, difficulty, observations and completion status. Review and edit entries, track progress and download the session as JSON. |
 
-## Organización
+The two arithmetic tools each retain their ten most recent calculations. Returning to the menu keeps these histories and any draft or submitted practices in memory. Sign-out and reload clear the session. Download submitted practices before leaving if you need a copy. The download contains student names and comments.
 
-`src/main.jsx` controla la pantalla activa. La interfaz sigue Atomic Design. Los directorios `atoms`, `molecules` y `organisms` agrupan controles, campos compuestos y formularios. `templates` contiene la estructura compartida y `pages` reúne las vistas. La lógica de la calculadora está en `src/calculator.js`.
+## Implementation
 
-## Verificación
+- `src/main.jsx` uses React Activity to preserve the arithmetic tools and form while the menu is open. Leaving character search unmounts it and cancels pending work.
+- `src/arithmetic.js` aligns decimal places with BigInt for addition. The calculator uses the existing 12-significant-digit formatting in `src/calculator.js`.
+- `src/pages/CharacterSearch.jsx` waits four seconds after the last name edit before requesting results. A new edit cancels the previous timer and request. Page changes and retries run immediately. A status change resets pagination and respects any pending name edit. Requests time out after ten seconds.
+- `src/practice.js` defines the form schema and journal reducer. Editing replaces the selected record. Cancelling leaves saved records intact.
+- Shared controls, fields and forms live in `src/atoms`, `src/molecules` and `src/organisms`. The layout and screens live in `src/templates` and `src/pages`.
+
+## Verification
 
 ```sh
 npm test
 npm run build
 ```
 
-Las pruebas usan el ejecutor integrado de Node.js y cubren las operaciones de la calculadora. Vite genera los archivos de producción en `dist/`.
+Node's test runner covers arithmetic, search timing with a simulated clock, API responses, form validation, journal updates and JSON export. Vite loads the JSX screens for server-side rendering checks. The tests run offline. The production build is written to `dist/`.
+
+### Browser checks
+
+1. Try incorrect credentials, then sign in with the demo account.
+2. Add `9007199254740992` and `1`. Expect `9007199254740993`. Reuse the result and check that the second input clears.
+3. Enter `2 + 3 * 4 =`. Expect `20` and two history entries. Reset the display and reuse the first intermediate result.
+4. Type `Mo`, pause for three seconds and finish typing `Morty`. Confirm in the network panel that only the final name is requested after four more seconds. Filter by status, change page and open a character. Return to the results and check the page and focus.
+5. Start a practice, visit the calculator and return to the draft. Save two practices, edit the first and verify that the exported JSON still has two records.
+6. Sign out and sign in again. Check that the histories and journal are empty.
