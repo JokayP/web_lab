@@ -48,6 +48,9 @@ button { cursor: pointer; }
 .character-card { display: grid; align-content: start; gap: .35rem; width: 100%; height: 100%; padding: .65rem; border-bottom: 1px solid var(--line); text-align: left; }
 .character-card img { width: 100%; height: 6.5rem; object-fit: contain; }
 .character-card span { color: var(--muted); }
+.pagination { display: flex; justify-content: space-between; align-items: center; margin-block: 1rem; font-size: .9rem; }
+.pagination button { border: 1px solid var(--line); border-radius: .45rem; padding: .6rem .75rem; color: var(--accent); background: white; font-weight: 600; }
+.pagination button:disabled { color: var(--muted); opacity: .55; cursor: default; }
 @media (hover: hover) {
   .choice:hover, .character-card:hover { background: #f0f0f5; }
   .primary:hover { background: #36358c; }
