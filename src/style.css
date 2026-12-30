@@ -35,6 +35,11 @@ button { cursor: pointer; }
 .choice span { width: 2rem; color: var(--accent); text-align: center; font: 1.35rem monospace; }
 .result { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
 .result output { font-size: 1.7rem; font-variant-numeric: tabular-nums; }
+.history { margin-top: 1.5rem; }
+h2 { font-size: 1.2rem; font-weight: 600; letter-spacing: -.025em; }
+.entry { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; width: 100%; gap: .5rem; padding-block: .85rem; border-top: 1px solid var(--line); text-align: left; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.action { font-size: .9rem; font-weight: 600; color: var(--accent); }
+.entry:hover .action { text-decoration: underline; }
 .phone { margin: 1.5rem auto 0; max-width: 19rem; padding: 1rem; background: #202323; color: white; border-radius: 1.6rem; }
 .phone output { display: block; text-align: right; font-size: 2.6rem; font-weight: 350; line-height: 1.65; overflow-wrap: anywhere; }
 .phone output.long { font-size: 1.6rem; }

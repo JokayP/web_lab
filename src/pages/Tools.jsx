@@ -1,33 +1,86 @@
-import { useReducer, useState } from 'react';
-import { calculator, formatNumber, initialState } from '../calculator';
+import { useEffect, useReducer, useState } from 'react';
+import { addDecimals, calculatorKey, calculatorSession, initialSession, remember } from '../arithmetic';
 
 import Field from '../molecules/Field';
 import { PrimaryButton } from '../atoms/Controls';
 
+function History({ entries, onReuse, onClear }) {
+  if (!entries.length) return null;
+  return <section className="history">
+    <div className="flex items-center justify-between">
+      <h2>Historial</h2>
+      <button className="textlink" onClick={onClear}>Borrar historial</button>
+    </div>
+    <ol>{entries.map(({ expression, result }, index) => <li key={index}>
+      <button className="entry" onClick={() => onReuse(result)}>
+        <span>{expression} = <strong>{result}</strong></span>
+        <span className="action">Usar resultado</span>
+      </button>
+    </li>)}</ol>
+  </section>;
+}
+
 export function Sum() {
+  const [first, setFirst] = useState('');
+  const [second, setSecond] = useState('');
+  const [history, setHistory] = useState([]);
   const [result, setResult] = useState(null);
+  const [error, setError] = useState('');
+  function clearResult() {
+    setError('');
+    setResult(null);
+  }
   function add(event) {
     event.preventDefault();
-    const data = new FormData(event.currentTarget);
-    setResult(formatNumber(Number(data.get('first')) + Number(data.get('second'))));
+    try {
+      const total = addDecimals(first, second);
+      setResult(total);
+      setHistory(remember(history, { expression: first + ' + ' + second, result: total }));
+    } catch (error) {
+      setError(error.message);
+    }
   }
-  return <form onSubmit={add} onChange={() => setResult(null)} className="space-y-5">
-    <h1>Suma de dos números</h1>
-    <div className="grid gap-4 sm:grid-cols-2">
-      {['first', 'second'].map((name, i) => <Field key={name} label={`Número ${i + 1}`}
-        name={name} type="number" step="any" placeholder="0" />
-      )}
-    </div>
-    <PrimaryButton>Sumar</PrimaryButton>
-    <p className="result">Resultado <output>{result ?? '—'}</output></p>
-  </form>;
+  function reuse(value) {
+    clearResult();
+    setFirst(value);
+    setSecond('');
+  }
+  return <>
+    <form onSubmit={add} onChange={clearResult} className="space-y-5">
+      <h1>Suma de dos números</h1>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Field label="Número 1" name="first" type="number" step="any" placeholder="0"
+          value={first} onChange={event => setFirst(event.target.value)} />
+        <Field label="Número 2" name="second" type="number" step="any" placeholder="0"
+          value={second} onChange={event => setSecond(event.target.value)} />
+      </div>
+      <PrimaryButton>Sumar</PrimaryButton>
+      {error && <p role="alert" className="text-red-800">{error}</p>}
+      <p className="result">Resultado <output className="wrap-anywhere">{result ?? '—'}</output></p>
+      <button type="button" className="textlink" onClick={() => reuse('')}>Limpiar campos</button>
+    </form>
+    <History entries={history} onReuse={reuse} onClear={() => setHistory([])} />
+  </>;
 }
 
 const keys = ['AC', '±', '%', '÷', '7', '8', '9', '×', '4', '5', '6', '−', '1', '2', '3', '+', '0', '.', '='];
 const names = { AC: 'Reiniciar', '±': 'Cambiar signo', '%': 'Porcentaje', '÷': 'Dividir', '×': 'Multiplicar', '−': 'Restar', '+': 'Sumar', '.': 'Decimal', '=': 'Igual' };
 
 export function Calculator() {
-  const [state, press] = useReducer(calculator, initialState);
+  const [{ state, history }, dispatch] = useReducer(calculatorSession, initialSession);
+  const press = key => dispatch({ type: 'press', key });
+  useEffect(() => {
+    function onKey(event) {
+      if (event.ctrlKey || event.altKey || event.metaKey || event.defaultPrevented) return;
+      if (event.key === 'Enter' && event.target.closest('button')) return;
+      const key = calculatorKey(event.key);
+      if (!key) return;
+      event.preventDefault();
+      dispatch({ type: 'press', key });
+    }
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
   return <section>
     <h1>Calculadora</h1>
     <div className="phone">
@@ -41,5 +94,8 @@ export function Calculator() {
           className={'key ' + (index < 3 ? 'utility ' : '') + ('÷×−+='.includes(key) ? 'operator ' : '') + (key === '0' ? 'col-span-2' : '')}>{key}</button>
       )}</div>
     </div>
+    <p className="mt-4 text-center text-sm text-stone-600">Teclado · Enter o = para calcular · Esc para reiniciar</p>
+    <History entries={history} onReuse={value => dispatch({ type: 'reuse', value })}
+      onClear={() => dispatch({ type: 'clear' })} />
   </section>;
 }

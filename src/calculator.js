@@ -11,6 +11,10 @@ export function formatNumber(value) {
   return Number.isFinite(value) ? String(Number(value.toPrecision(12))) : 'Error';
 }
 
+export function evaluatesOperation({ operator, fresh }, key) {
+  return operator !== null && (key === '=' || (!fresh && Object.hasOwn(operations, key)));
+}
+
 export function calculator(state, key) {
   if (key === 'AC') return initialState;
   if (state.display === 'Error') state = initialState;
@@ -34,7 +38,7 @@ export function calculator(state, key) {
   }
   if (key !== '=' && !Object.hasOwn(operations, key)) return state;
   if (key === '=' && !operator) return state;
-  const evaluate = operator && (!fresh || key === '=');
+  const evaluate = evaluatesOperation(state, key);
   const result = evaluate ? formatNumber(operations[operator](previous, value)) : display;
   if (key === '=' || result === 'Error') return { ...initialState, display: result };
   return { display: result, previous: Number(result), operator: key, fresh: true };
