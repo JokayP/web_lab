@@ -1,6 +1,23 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { characterUrl, fetchCharacters } from './src/characters.js';
+import { characterUrl, debounceName, fetchCharacters } from './src/characters.js';
+
+test('Waits four seconds after the last edit and cancels pending searches on cleanup', t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const terms = [];
+  const cancelFirst = debounceName(() => terms.push('Mo'));
+  t.mock.timers.tick(3000);
+  cancelFirst();
+  debounceName(() => terms.push('Morty'));
+  t.mock.timers.tick(3999);
+  assert.deepEqual(terms, []);
+  t.mock.timers.tick(1);
+  assert.deepEqual(terms, ['Morty']);
+  const cancelLast = debounceName(() => terms.push('Rick'));
+  cancelLast();
+  t.mock.timers.tick(4000);
+  assert.deepEqual(terms, ['Morty']);
+});
 
 test('Combines name, status and page without treating special characters as filters', () => {
   const url = new URL(characterUrl({ term: '  A & B  ', status: 'Alive', page: 3 }));

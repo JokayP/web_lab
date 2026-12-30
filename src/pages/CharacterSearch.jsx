@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import Field from '../molecules/Field';
-import { characterUrl, fetchCharacters, statusLabels } from '../characters';
+import { characterUrl, debounceName, fetchCharacters, statusLabels } from '../characters';
 
 const initialFilters = { term: '', status: '', page: 1 };
 
@@ -15,6 +15,7 @@ function Pagination({ page, pages, onChange }) {
 
 export default function CharacterSearch() {
   const [filters, setFilters] = useState(initialFilters);
+  const [waiting, setWaiting] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const [response, setResponse] = useState(null);
   const [selected, setSelected] = useState(null);
@@ -25,6 +26,7 @@ export default function CharacterSearch() {
   const results = useRef(null);
 
   function filterBy(changes) {
+    if ('term' in changes) setWaiting(true);
     setFilters({ ...filters, ...changes, page: 1 });
   }
 
@@ -34,25 +36,28 @@ export default function CharacterSearch() {
   }
 
   useEffect(() => {
+    if (waiting) return debounceName(() => setWaiting(false));
+  }, [term, waiting]);
+
+  useEffect(() => {
+    if (waiting) return;
     const controller = new AbortController();
-    const timer = setTimeout(async () => {
-      const timeout = setTimeout(() => controller.abort('timeout'), 10000);
-      try {
-        const data = await fetchCharacters(url, controller.signal);
+    const timeout = setTimeout(() => controller.abort('timeout'), 10000);
+    fetchCharacters(url, controller.signal)
+      .then(data => {
         if (!controller.signal.aborted) setResponse({ url, attempt, ...data });
-      } catch {
+      })
+      .catch(() => {
         if (!controller.signal.aborted || controller.signal.reason === 'timeout') {
           setResponse({ url, attempt, error: true });
         }
-      } finally {
-        clearTimeout(timeout);
-      }
-    }, page === 1 ? 400 : 0);
+      })
+      .finally(() => clearTimeout(timeout));
     return () => {
-      clearTimeout(timer);
+      clearTimeout(timeout);
       controller.abort();
     };
-  }, [url, page, attempt]);
+  }, [url, waiting, attempt]);
 
   useEffect(() => {
     if (!selected) lastCard.current?.focus();
@@ -85,9 +90,13 @@ export default function CharacterSearch() {
         {Object.entries(statusLabels).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
       </select></label>
     </div>
-    {(term || status) && <button className="textlink" onClick={() => setFilters(initialFilters)}>Limpiar filtros</button>}
+    {(term || status) && <button className="textlink" onClick={() => {
+      setWaiting(false);
+      setFilters(initialFilters);
+    }}>Limpiar filtros</button>}
     <div className="mt-5" ref={results} tabIndex={-1}>
-      {pending ? <p role="status">Buscando personajes…</p> : response.error ? <div role="alert">
+      {waiting ? <p role="status">La búsqueda comenzará 4 segundos después de que dejes de escribir.</p> :
+      pending ? <p role="status">Buscando personajes…</p> : response.error ? <div role="alert">
         <p>No se pudo consultar la API de Rick and Morty.</p>
         <button className="textlink mt-2" onClick={() => setAttempt(attempt + 1)}>Reintentar</button>
       </div> : response.characters.length === 0 ? <p role="status">No hay personajes para esa búsqueda.</p> : <>

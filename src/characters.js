@@ -1,5 +1,10 @@
 export const statusLabels = { Alive: 'Con vida', Dead: 'Sin vida', unknown: 'Desconocido' };
 
+export function debounceName(onReady) {
+  const timer = setTimeout(onReady, 4000);
+  return () => clearTimeout(timer);
+}
+
 export function characterUrl({ term, status, page }) {
   const url = new URL('https://rickandmortyapi.com/api/character/');
   if (term.trim()) url.searchParams.set('name', term.trim());
